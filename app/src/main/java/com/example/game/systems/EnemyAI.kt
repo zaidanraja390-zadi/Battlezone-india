@@ -55,9 +55,10 @@ class EnemyAI(
         val list = mutableListOf<CombatantActor>()
         val weaponIds = listOf("rudra_ar", "vajra_smg", "agni_shotgun", "drona_dmr")
         val allyCount = if (teamBattle) 3 else 0
+        val spawnMax = (mapManager.halfSize * 0.72f).coerceAtLeast(64f)
         for (i in 0 until count) {
             val isAlly = i < allyCount
-            val spawn = mapManager.getSafeSpawnPoint(18f, 64f)
+            val spawn = mapManager.getSafeSpawnPoint(18f, spawnMax)
             val character = EquipmentManager.characters[i % EquipmentManager.characters.size]
             val outfitId = if (teamBattle) {
                 if (isAlly) "vanguard_orange" else "sentinel_blue"
@@ -200,10 +201,11 @@ class EnemyAI(
             }
         } else {
             // Patrol between landmarks
-            if (hypot(bot.waypointX - bot.x, bot.waypointZ - bot.z) < 4f || bot.aiStateTimer <= 0f) {
+            if (hypot(bot.waypointX - bot.x, bot.waypointZ - bot.z) < 5f || bot.aiStateTimer <= 0f) {
                 val wp = mapManager.patrolWaypoints.randomOrNull() ?: (0f to 0f)
-                bot.waypointX = (wp.first + Random.nextFloat() * 14f - 7f).coerceIn(-68f, 68f)
-                bot.waypointZ = (wp.second + Random.nextFloat() * 14f - 7f).coerceIn(-68f, 68f)
+                val bound = (mapManager.halfSize * 0.78f).coerceAtLeast(68f)
+                bot.waypointX = (wp.first + Random.nextFloat() * 18f - 9f).coerceIn(-bound, bound)
+                bot.waypointZ = (wp.second + Random.nextFloat() * 18f - 9f).coerceIn(-bound, bound)
                 bot.aiStateTimer = 5f + Random.nextFloat() * 4f
                 moveGoalX = bot.waypointX
                 moveGoalZ = bot.waypointZ

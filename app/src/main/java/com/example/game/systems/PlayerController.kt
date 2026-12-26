@@ -30,7 +30,8 @@ class PlayerController(
         x = sx
         z = sz
         val ground = mapManager.groundHeightAt(sx, sz)
-        y = if (skyDrop) ground + 44f else ground
+        val dropAlt = if (mapManager.activeMap.isBigMap) 64f else 44f
+        y = if (skyDrop) ground + dropAlt else ground
         vy = 0f
         yawDeg = 0f
         isGrounded = !skyDrop
@@ -65,8 +66,9 @@ class PlayerController(
         val inputMag = hypot(moveX, moveY).coerceAtMost(1f)
 
         if (isParachuting) {
-            val glideSpeed = if (fastDive) 15.5f else 12.0f
-            val fallRate = if (fastDive) 16.5f else 7.2f
+            val isBig = mapManager.activeMap.isBigMap
+            val glideSpeed = if (fastDive) (if (isBig) 24f else 15.5f) else (if (isBig) 18.5f else 12.0f)
+            val fallRate = if (fastDive) 18.0f else 7.2f
             val yawRad = cameraYawDeg * (PI / 180.0).toFloat()
             val forwardX = -sin(yawRad)
             val forwardZ = -cos(yawRad)

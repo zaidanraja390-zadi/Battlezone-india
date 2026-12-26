@@ -2,7 +2,13 @@ package com.example.ui
 
 import android.app.Application
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -65,7 +71,7 @@ class UIManagerViewModel(app: Application) : AndroidViewModel(app) {
     val gameEngine = GameEngine(settingsManager, profileManager, audioManager)
 
     var selectedMode by mutableStateOf(GameMode.SURVIVAL)
-    var selectedMap by mutableStateOf(BattleMapId.KAVERI_VALLEY)
+    var selectedMap by mutableStateOf(BattleMapId.DECCAN_ISLAND)
     var selectedDifficulty by mutableStateOf(Difficulty.MEDIUM)
     var timeOfDay by mutableStateOf(TimeOfDay.DAY)
     var botFillEnabled by mutableStateOf(true)
@@ -162,7 +168,16 @@ fun BattlezoneApp(vm: UIManagerViewModel = viewModel()) {
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Crossfade(targetState = route, label = "screen_fade") { screen ->
+        AnimatedContent(
+            targetState = route,
+            transitionSpec = {
+                (fadeIn(animationSpec = tween(220)) +
+                    slideInHorizontally(animationSpec = tween(220)) { (it * 0.03f).toInt() }) togetherWith
+                    (fadeOut(animationSpec = tween(170)) +
+                        slideOutHorizontally(animationSpec = tween(170)) { -(it * 0.02f).toInt() })
+            },
+            label = "screen_transition",
+        ) { screen ->
             when (screen) {
                 ScreenRoute.SPLASH -> SplashScreen(
                     onFinished = { vm.replaceRoot(ScreenRoute.LOADING) }

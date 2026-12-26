@@ -4,6 +4,7 @@ import com.example.game.model.BattleMapId
 import com.example.game.model.EquipmentType
 import com.example.game.model.GameMode
 import com.example.game.model.LootItemState
+import com.example.game.model.MapPoi
 import com.example.game.model.WorldObstacle
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -11,22 +12,25 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 class MapManager {
-    var activeMap: BattleMapId = BattleMapId.KAVERI_VALLEY
+    var activeMap: BattleMapId = BattleMapId.DECCAN_ISLAND
         private set
     val halfSize: Float get() = activeMap.terrainSize * 0.5f
 
     val obstacles: MutableList<WorldObstacle> = mutableListOf()
     val lootSpawns: MutableList<LootItemState> = mutableListOf()
     val patrolWaypoints: MutableList<Pair<Float, Float>> = mutableListOf()
+    val activePois: MutableList<MapPoi> = mutableListOf()
     var waterLevelY: Float = -0.35f
         private set
 
     fun terrainHeight(x: Float, z: Float): Float {
+        if (activeMap == BattleMapId.DECCAN_ISLAND) return DeccanIslandBuilder.terrainHeight(x, z)
         // Gentle tactical hills + carved river valley + outer mountain ring
         val distFromCenter = hypot(x, z)
         val riverX = sin(z * 0.032f) * 14f
         val riverDist = kotlin.math.abs(x - riverX)
         var h = when (activeMap) {
+            BattleMapId.DECCAN_ISLAND -> return DeccanIslandBuilder.terrainHeight(x, z)
             BattleMapId.KAVERI_VALLEY -> {
                 sin(x * 0.045f) * cos(z * 0.042f) * 2.6f +
                     sin((x + z) * 0.025f) * 1.4f
@@ -67,6 +71,7 @@ class MapManager {
     }
 
     fun isOnBridge(x: Float, z: Float): Boolean {
+        if (activeMap == BattleMapId.DECCAN_ISLAND) return DeccanIslandBuilder.isOnBridge(x, z)
         if (activeMap == BattleMapId.HIMALAYAN_NIGHT) return false
         val bridgeCenterZ1 = 0f
         val bridgeCenterZ2 = -42f
@@ -74,6 +79,9 @@ class MapManager {
         val on2 = kotlin.math.abs(z - bridgeCenterZ2) < 3.6f && kotlin.math.abs(x - sin(bridgeCenterZ2 * 0.032f) * 14f) < 13f
         return on1 || on2
     }
+
+    fun poiNameAt(x: Float, z: Float): String? =
+        if (activeMap == BattleMapId.DECCAN_ISLAND) DeccanIslandBuilder.poiNameAt(x, z) else null
 
     fun groundHeightAt(x: Float, z: Float): Float {
         if (isOnBridge(x, z)) return 0.7f
@@ -85,19 +93,28 @@ class MapManager {
         obstacles.clear()
         lootSpawns.clear()
         patrolWaypoints.clear()
+        activePois.clear()
+        if (mapId == BattleMapId.DECCAN_ISLAND) {
+            activePois.addAll(DeccanIslandBuilder.pois)
+            DeccanIslandBuilder.populate(this, mode, obstacles, lootSpawns, patrolWaypoints)
+            return
+        }
         var nextId = 1
 
         val wallColor = when (mapId) {
+            BattleMapId.DECCAN_ISLAND -> floatArrayOf(0.84f, 0.78f, 0.66f)
             BattleMapId.KAVERI_VALLEY -> floatArrayOf(0.76f, 0.71f, 0.62f)
             BattleMapId.THAR_OUTPOST -> floatArrayOf(0.76f, 0.56f, 0.36f)
             BattleMapId.HIMALAYAN_NIGHT -> floatArrayOf(0.50f, 0.56f, 0.64f)
         }
         val roofColor = when (mapId) {
+            BattleMapId.DECCAN_ISLAND -> floatArrayOf(0.68f, 0.28f, 0.16f)
             BattleMapId.KAVERI_VALLEY -> floatArrayOf(0.62f, 0.27f, 0.16f)
             BattleMapId.THAR_OUTPOST -> floatArrayOf(0.50f, 0.33f, 0.20f)
             BattleMapId.HIMALAYAN_NIGHT -> floatArrayOf(0.22f, 0.30f, 0.42f)
         }
         val depotColor = when (mapId) {
+            BattleMapId.DECCAN_ISLAND -> floatArrayOf(0.36f, 0.40f, 0.45f)
             BattleMapId.KAVERI_VALLEY -> floatArrayOf(0.36f, 0.40f, 0.44f)
             BattleMapId.THAR_OUTPOST -> floatArrayOf(0.52f, 0.42f, 0.32f)
             BattleMapId.HIMALAYAN_NIGHT -> floatArrayOf(0.30f, 0.36f, 0.45f)
@@ -166,6 +183,7 @@ class MapManager {
 
         // Forests (pine trees) & boulders
         val treeColor = when (mapId) {
+            BattleMapId.DECCAN_ISLAND -> floatArrayOf(0.14f, 0.38f, 0.18f)
             BattleMapId.KAVERI_VALLEY -> floatArrayOf(0.14f, 0.36f, 0.18f)
             BattleMapId.THAR_OUTPOST -> floatArrayOf(0.32f, 0.38f, 0.20f)
             BattleMapId.HIMALAYAN_NIGHT -> floatArrayOf(0.16f, 0.28f, 0.36f)

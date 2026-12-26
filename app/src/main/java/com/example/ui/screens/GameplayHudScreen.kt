@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -96,6 +97,7 @@ fun GameplayHudScreen(
     onFinishTraining: () -> Unit,
 ) {
     val scale = controlLayout.buttonScale.coerceIn(0.8f, 1.3f)
+    var showFullMap by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize().background(ObsidianBg)) {
         // 1. Live full-screen 3D battlefield
@@ -155,10 +157,28 @@ fun GameplayHudScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    MiniMapRadar(hud = hud, modifier = Modifier.size(82.dp))
+                    MiniMapRadar(
+                        hud = hud,
+                        modifier = Modifier
+                            .size(86.dp)
+                            .clickable { showFullMap = true }
+                            .testTag("hud_minimap_btn"),
+                    )
+                    if (hud.currentPoiName != null) {
+                        Text(
+                            hud.currentPoiName,
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold),
+                            color = TacticalGold,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .background(ObsidianBg.copy(alpha = 0.78f), RoundedCornerShape(4.dp))
+                                .border(1.dp, TacticalGold.copy(alpha = 0.45f), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 5.dp, vertical = 1.dp),
+                        )
+                    }
                     Text(
-                        "${hud.fps} FPS • HS ${hud.headshots}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                        "${hud.fps} FPS • HS ${hud.headshots} • TAP MAP",
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
                         color = TextSecondary,
                         modifier = Modifier
                             .background(ObsidianBg.copy(alpha = 0.65f), RoundedCornerShape(4.dp))
@@ -537,6 +557,14 @@ fun GameplayHudScreen(
                 }
             }
         }
+
+        // 6. Full-screen Interactive Tactical Island Map Overlay
+        if (showFullMap) {
+            TacticalBigMapModal(
+                hud = hud,
+                onDismiss = { showFullMap = false },
+            )
+        }
     }
 }
 
@@ -684,15 +712,37 @@ private fun MiniMapRadar(hud: HUDState, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(ObsidianBg.copy(alpha = 0.80f))
+            .background(if (hud.isBigMap) Color(0xFF0B4F6C) else ObsidianBg.copy(alpha = 0.80f))
             .border(1.5.dp, SteelBorder, RoundedCornerShape(10.dp))
     ) {
-        Canvas(modifier = Modifier.fillMaxSize().padding(4.dp)) {
+        Canvas(modifier = Modifier.fillMaxSize().padding(3.dp)) {
             val w = size.width
             val h = size.height
             val cx = w / 2f
             val cy = h / 2f
             val scale = (w * 0.48f) / hud.mapHalfSize.coerceAtLeast(1f)
+
+            if (hud.isBigMap) {
+                // Tropical island shoreline + green land + paved loop road + central river
+                drawCircle(Color(0xFFD8BE82), radius = 196f * scale, center = Offset(cx, cy))
+                drawCircle(Color(0xFF2E6F3A), radius = 176f * scale, center = Offset(cx, cy))
+                drawCircle(Color(0xFF4B4D52), radius = 112f * scale, center = Offset(cx, cy), style = Stroke(width = 2.4f))
+                val riverPath = Path().apply {
+                    for (zStep in -175..175 step 14) {
+                        val rx = cx + sin(zStep * 0.015f) * 26f * scale
+                        val ry = cy + zStep * scale
+                        if (zStep == -175) moveTo(rx, ry) else lineTo(rx, ry)
+                    }
+                }
+                drawPath(riverPath, Color(0xFF148FB5), style = Stroke(width = 3.2f))
+                hud.mapPois.forEach { poi ->
+                    drawCircle(
+                        if (poi.highLoot) TacticalGold else Color.White.copy(alpha = 0.72f),
+                        radius = if (poi.highLoot) 2.2f else 1.5f,
+                        center = Offset(cx + poi.x * scale, cy + poi.z * scale),
+                    )
+                }
+            }
 
             drawCircle(
                 color = ZoneBlue,
@@ -716,7 +766,7 @@ private fun MiniMapRadar(hud: HUDState, modifier: Modifier = Modifier) {
                         b.isAlly -> TacticalGreen
                         else -> TacticalGold
                     }
-                    drawCircle(col, radius = if (b.isLoot) 2.2f else 3.2f, center = Offset(bx, by))
+                    drawCircle(col, radius = if (b.isLoot) 1.9f else 3.0f, center = Offset(bx, by))
                 }
             }
             val px = cx + hud.playerX * scale
@@ -733,6 +783,171 @@ private fun MiniMapRadar(hud: HUDState, modifier: Modifier = Modifier) {
                 close()
             }
             drawPath(path, TacticalOrange)
+        }
+    }
+}
+
+@Composable
+private fun TacticalBigMapModal(
+    hud: HUDState,
+    onDismiss: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ObsidianBg.copy(alpha = 0.88f))
+            .clickable(onClick = onDismiss)
+            .safeDrawingPadding()
+            .padding(12.dp)
+            .testTag("hud_full_map_overlay"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .width(420.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(SlateCard)
+                .border(1.5.dp, TacticalBlue, RoundedCornerShape(14.dp))
+                .clickable(enabled = false) {}
+                .padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column {
+                    Text(
+                        "${hud.mapId.title.uppercase()} (${hud.mapId.terrainSize.toInt()}M)",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TextPrimary,
+                    )
+                    Text(
+                        if (hud.isBigMap) "12 Named POIs • Gold = High Loot" else "Tactical Zone View",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TacticalGold,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(TacticalOrange)
+                        .clickable(onClick = onDismiss)
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .testTag("hud_close_map_btn"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("CLOSE", style = MaterialTheme.typography.labelLarge, color = Color.White)
+                }
+            }
+
+            BoxWithConstraints(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (hud.isBigMap) Color(0xFF0A4964) else ObsidianBg)
+                    .border(1.dp, SteelBorder, RoundedCornerShape(10.dp)),
+            ) {
+                val boxW = maxWidth
+                val boxH = maxHeight
+                val half = hud.mapHalfSize.coerceAtLeast(1f)
+                val mapSpan = minOf(boxW.value, boxH.value)
+                val originX = (boxW.value - mapSpan) * 0.5f
+                val originY = (boxH.value - mapSpan) * 0.5f
+
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val cx = size.width * 0.5f
+                    val cy = size.height * 0.5f
+                    val scale = (minOf(size.width, size.height) * 0.46f) / half
+
+                    if (hud.isBigMap) {
+                        // Island shoreline, beach sand, lush interior, loop road, central river & 3 bridges
+                        drawCircle(Color(0xFF0F6B8C), radius = 212f * scale, center = Offset(cx, cy))
+                        drawCircle(Color(0xFFE0C484), radius = 196f * scale, center = Offset(cx, cy))
+                        drawCircle(Color(0xFF2D6E39), radius = 176f * scale, center = Offset(cx, cy))
+                        drawCircle(Color(0xFF3E8342), radius = 136f * scale, center = Offset(cx, cy))
+                        drawCircle(Color(0xFF4F5359), radius = 112f * scale, center = Offset(cx, cy), style = Stroke(width = 6f))
+                        val riverPath = Path().apply {
+                            for (zStep in -182..182 step 10) {
+                                val rx = cx + sin(zStep * 0.015f) * 26f * scale
+                                val ry = cy + zStep * scale
+                                if (zStep == -182) moveTo(rx, ry) else lineTo(rx, ry)
+                            }
+                        }
+                        drawPath(riverPath, Color(0xFF1497C0), style = Stroke(width = 10f))
+                        for (bz in floatArrayOf(-82f, 2f, 84f)) {
+                            val bx = cx + sin(bz * 0.015f) * 26f * scale
+                            val by = cy + bz * scale
+                            drawLine(TacticalOrange, Offset(bx - 16f * scale, by), Offset(bx + 16f * scale, by), strokeWidth = 5f)
+                        }
+                    }
+
+                    // Current safe zone & next target zone
+                    drawCircle(
+                        color = ZoneBlue,
+                        radius = (hud.safeZoneRadius * scale).coerceAtLeast(4f),
+                        center = Offset(cx + hud.safeZoneCenterX * scale, cy + hud.safeZoneCenterZ * scale),
+                        style = Stroke(width = 3.5f),
+                    )
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.6f),
+                        radius = (hud.nextZoneRadius * scale).coerceAtLeast(2f),
+                        center = Offset(cx + hud.safeZoneCenterX * scale, cy + hud.safeZoneCenterZ * scale),
+                        style = Stroke(width = 2f),
+                    )
+
+                    if (hud.supplyDropX != null && hud.supplyDropZ != null) {
+                        val ax = cx + hud.supplyDropX * scale
+                        val ay = cy + hud.supplyDropZ * scale
+                        drawCircle(DangerCrimson, radius = 8f, center = Offset(ax, ay))
+                        drawCircle(Color.White, radius = 3.5f, center = Offset(ax, ay))
+                    }
+
+                    hud.miniMapBlips.filter { !it.isLoot }.forEach { b ->
+                        val col = if (b.isEnemy) DangerCrimson else TacticalGreen
+                        drawCircle(col, radius = 5f, center = Offset(cx + b.x * scale, cy + b.z * scale))
+                    }
+
+                    val px = cx + hud.playerX * scale
+                    val py = cy + hud.playerZ * scale
+                    val rad = Math.toRadians(hud.playerYawDeg.toDouble())
+                    val fx = (-sin(rad)).toFloat()
+                    val fy = (-cos(rad)).toFloat()
+                    val rx = cos(rad).toFloat()
+                    val ry = (-sin(rad)).toFloat()
+                    val arrow = Path().apply {
+                        moveTo(px + fx * 11f, py + fy * 11f)
+                        lineTo(px - fx * 7f + rx * 6.5f, py - fy * 7f + ry * 6.5f)
+                        lineTo(px - fx * 7f - rx * 6.5f, py - fy * 7f - ry * 6.5f)
+                        close()
+                    }
+                    drawPath(arrow, TacticalOrange)
+                }
+
+                // Crisp named POI labels placed directly over the island map
+                hud.mapPois.forEach { poi ->
+                    val fracX = ((poi.x / half) * 0.46f + 0.5f).coerceIn(0.08f, 0.92f)
+                    val fracY = ((poi.z / half) * 0.46f + 0.5f).coerceIn(0.08f, 0.92f)
+                    Text(
+                        poi.name,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, fontWeight = FontWeight.Bold),
+                        color = if (poi.highLoot) TacticalGold else Color.White,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .offset(
+                                x = (originX + mapSpan * fracX - 28f).dp,
+                                y = (originY + mapSpan * fracY - 8f).dp,
+                            )
+                            .background(ObsidianBg.copy(alpha = 0.72f), RoundedCornerShape(3.dp))
+                            .padding(horizontal = 3.dp, vertical = 1.dp),
+                    )
+                }
+            }
         }
     }
 }

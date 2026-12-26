@@ -99,11 +99,11 @@ object EquipmentManager {
     )
 
     val weaponSkins: List<WeaponSkin> = listOf(
-        WeaponSkin("carbon_steel", "Carbon Steel", floatArrayOf(0.16f, 0.19f, 0.23f), floatArrayOf(0.45f, 0.50f, 0.58f), 0),
-        WeaponSkin("saffron_blaze", "Saffron Blaze", floatArrayOf(0.18f, 0.16f, 0.16f), floatArrayOf(1.00f, 0.37f, 0.10f), 0),
-        WeaponSkin("electric_cobalt", "Electric Cobalt", floatArrayOf(0.10f, 0.18f, 0.30f), floatArrayOf(0.00f, 0.72f, 1.00f), 450),
-        WeaponSkin("crimson_tiger", "Crimson Tiger", floatArrayOf(0.46f, 0.09f, 0.10f), floatArrayOf(0.95f, 0.62f, 0.16f), 700),
-        WeaponSkin("arctic_ghost", "Arctic Ghost", floatArrayOf(0.76f, 0.82f, 0.90f), floatArrayOf(0.24f, 0.42f, 0.64f), 900),
+        WeaponSkin("carbon_steel", "Carbon Steel", floatArrayOf(0.14f, 0.16f, 0.19f), floatArrayOf(0.42f, 0.45f, 0.50f), 0),
+        WeaponSkin("saffron_blaze", "FDE Copper", floatArrayOf(0.19f, 0.18f, 0.17f), floatArrayOf(0.70f, 0.44f, 0.24f), 0),
+        WeaponSkin("electric_cobalt", "Slate Gunmetal", floatArrayOf(0.13f, 0.17f, 0.21f), floatArrayOf(0.38f, 0.52f, 0.62f), 450),
+        WeaponSkin("crimson_tiger", "Oxblood Cerakote", floatArrayOf(0.28f, 0.13f, 0.13f), floatArrayOf(0.68f, 0.56f, 0.34f), 700),
+        WeaponSkin("arctic_ghost", "Tungsten Arctic", floatArrayOf(0.56f, 0.59f, 0.62f), floatArrayOf(0.26f, 0.32f, 0.38f), 900),
     )
 
     val characters: List<CharacterDef> = listOf(
@@ -112,8 +112,8 @@ object EquipmentManager {
             name = "Aarav",
             callsign = "STORM-1",
             bio = "High-altitude recon specialist raised in the Western Ghats.",
-            skinRgb = floatArrayOf(0.72f, 0.50f, 0.36f),
-            defaultHairColor = floatArrayOf(0.09f, 0.08f, 0.08f),
+            skinRgb = floatArrayOf(0.68f, 0.48f, 0.35f),
+            defaultHairColor = floatArrayOf(0.08f, 0.08f, 0.09f),
             defaultOutfitId = "vanguard_orange",
         ),
         CharacterDef(
@@ -121,8 +121,8 @@ object EquipmentManager {
             name = "Kavya",
             callsign = "NOVA-4",
             bio = "Tactical breacher known for fearless urban control.",
-            skinRgb = floatArrayOf(0.78f, 0.58f, 0.44f),
-            defaultHairColor = floatArrayOf(0.14f, 0.09f, 0.07f),
+            skinRgb = floatArrayOf(0.74f, 0.55f, 0.42f),
+            defaultHairColor = floatArrayOf(0.13f, 0.09f, 0.08f),
             defaultOutfitId = "sentinel_blue",
         ),
         CharacterDef(
@@ -130,7 +130,7 @@ object EquipmentManager {
             name = "Rohan",
             callsign = "IRON-7",
             bio = "Armored desert scout who excels in long-range defense.",
-            skinRgb = floatArrayOf(0.62f, 0.42f, 0.28f),
+            skinRgb = floatArrayOf(0.59f, 0.41f, 0.29f),
             defaultHairColor = floatArrayOf(0.06f, 0.06f, 0.07f),
             defaultOutfitId = "desert_khaki",
         ),
@@ -139,33 +139,33 @@ object EquipmentManager {
             name = "Meera",
             callsign = "FROST-9",
             bio = "Precision sharpshooter trained for sub-zero ridge ops.",
-            skinRgb = floatArrayOf(0.84f, 0.66f, 0.52f),
-            defaultHairColor = floatArrayOf(0.22f, 0.13f, 0.09f),
+            skinRgb = floatArrayOf(0.78f, 0.61f, 0.49f),
+            defaultHairColor = floatArrayOf(0.20f, 0.13f, 0.10f),
             defaultOutfitId = "crimson_viper",
         ),
     )
 
     val outfits: List<CharacterOutfit> = listOf(
-        CharacterOutfit("vanguard_orange", "Vanguard Strike", floatArrayOf(0.14f, 0.17f, 0.22f), floatArrayOf(0.11f, 0.13f, 0.16f), floatArrayOf(1.00f, 0.37f, 0.10f), 0),
-        CharacterOutfit("sentinel_blue", "Sentinel Cobalt", floatArrayOf(0.10f, 0.18f, 0.32f), floatArrayOf(0.08f, 0.12f, 0.20f), floatArrayOf(0.00f, 0.72f, 1.00f), 0),
-        CharacterOutfit("desert_khaki", "Thar Nomad", floatArrayOf(0.48f, 0.39f, 0.26f), floatArrayOf(0.32f, 0.25f, 0.18f), floatArrayOf(0.95f, 0.68f, 0.20f), 0),
-        CharacterOutfit("crimson_viper", "Crimson Viper", floatArrayOf(0.46f, 0.08f, 0.10f), floatArrayOf(0.14f, 0.10f, 0.12f), floatArrayOf(1.00f, 0.30f, 0.22f), 600),
-        CharacterOutfit("himalayan_slate", "Glacier Ops", floatArrayOf(0.62f, 0.68f, 0.76f), floatArrayOf(0.20f, 0.26f, 0.34f), floatArrayOf(0.25f, 0.85f, 1.00f), 850),
+        CharacterOutfit("vanguard_orange", "Vanguard Cordura", floatArrayOf(0.18f, 0.19f, 0.21f), floatArrayOf(0.12f, 0.13f, 0.15f), floatArrayOf(0.72f, 0.43f, 0.23f), 0),
+        CharacterOutfit("sentinel_blue", "Sentinel Slate", floatArrayOf(0.16f, 0.20f, 0.24f), floatArrayOf(0.11f, 0.14f, 0.17f), floatArrayOf(0.39f, 0.54f, 0.63f), 0),
+        CharacterOutfit("desert_khaki", "Coyote Nomad", floatArrayOf(0.42f, 0.36f, 0.27f), floatArrayOf(0.27f, 0.23f, 0.18f), floatArrayOf(0.68f, 0.55f, 0.34f), 0),
+        CharacterOutfit("crimson_viper", "Ranger Oxblood", floatArrayOf(0.29f, 0.15f, 0.15f), floatArrayOf(0.14f, 0.13f, 0.14f), floatArrayOf(0.64f, 0.30f, 0.27f), 600),
+        CharacterOutfit("himalayan_slate", "Alpine Titanium", floatArrayOf(0.48f, 0.51f, 0.55f), floatArrayOf(0.22f, 0.25f, 0.29f), floatArrayOf(0.50f, 0.64f, 0.72f), 850),
     )
 
     val hairStyles: List<HairStyleDef> = listOf(
         HairStyleDef("crop", "Tactical Crop", 0),
         HairStyleDef("crest", "Swept Crest", 1),
-        HairStyleDef("helm", "Combat Helm", 2),
-        HairStyleDef("band", "Stealth Band", 3),
+        HairStyleDef("helm", "Ballistic Helm", 2),
+        HairStyleDef("band", "Recon Band", 3),
     )
 
     val hairColors: List<Pair<String, FloatArray>> = listOf(
-        "Jet Black" to floatArrayOf(0.07f, 0.07f, 0.09f),
-        "Espresso" to floatArrayOf(0.24f, 0.15f, 0.10f),
-        "Steel Gray" to floatArrayOf(0.55f, 0.60f, 0.66f),
-        "Blaze Copper" to floatArrayOf(0.76f, 0.32f, 0.14f),
-        "Cobalt Tint" to floatArrayOf(0.12f, 0.44f, 0.82f),
+        "Charcoal" to floatArrayOf(0.08f, 0.08f, 0.09f),
+        "Espresso" to floatArrayOf(0.21f, 0.14f, 0.10f),
+        "Ash Gray" to floatArrayOf(0.46f, 0.48f, 0.51f),
+        "Auburn" to floatArrayOf(0.42f, 0.23f, 0.15f),
+        "Frost Slate" to floatArrayOf(0.30f, 0.36f, 0.42f),
     )
 
     val accessories: List<AccessoryDef> = listOf(

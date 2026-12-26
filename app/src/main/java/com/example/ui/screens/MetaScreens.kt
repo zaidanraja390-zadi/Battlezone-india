@@ -408,18 +408,35 @@ fun SettingsScreen(
                         GraphicsQuality.entries.forEach { q ->
                             val sel = q == settings.graphicsQuality
                             Box(
-                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(6.dp)).background(if (sel) TacticalOrange else ObsidianBg).border(1.dp, if (sel) TacticalOrange else SteelBorder, RoundedCornerShape(6.dp)).clickable { onGraphics(q) }.padding(vertical = 10.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(if (sel) TacticalOrange else ObsidianBg)
+                                    .border(1.dp, if (sel) TacticalOrange else SteelBorder, RoundedCornerShape(6.dp))
+                                    .clickable { onGraphics(q) },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(q.label.uppercase(), style = MaterialTheme.typography.labelSmall, color = TextPrimary)
                             }
                         }
                     }
+                    val activeQ = settings.graphicsQuality
+                    Text(
+                        "Draw ${activeQ.drawDistance.toInt()}m • Scale ${(activeQ.renderScale * 100).toInt()}% • ${if (activeQ.highResTextures) "HD Textures" else "Balanced Textures"} • ${if (activeQ.softShadows) "Soft Shadows" else "Basic Shadows"} • Foliage ${activeQ.grassTuftCount}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextSecondary,
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         listOf(30, 60).forEach { fps ->
                             val sel = fps == settings.targetFps
                             Box(
-                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(6.dp)).background(if (sel) TacticalBlue else ObsidianBg).clickable { onFps(fps) }.padding(vertical = 10.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(if (sel) TacticalBlue else ObsidianBg)
+                                    .clickable { onFps(fps) },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text("$fps FPS", style = MaterialTheme.typography.labelSmall, color = if (sel) ObsidianBg else TextPrimary)

@@ -3,6 +3,8 @@ package com.example.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -217,11 +220,12 @@ fun MapSelectScreen(
             },
         )
 
-        // Side-by-side 3-card landscape map showcase
+        // Horizontally scrollable landscape map showcase (Deccan Island Big Map + 3 classic arenas)
         Row(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 14.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -229,7 +233,7 @@ fun MapSelectScreen(
                 val sel = map == selectedMap
                 Box(
                     modifier = Modifier
-                        .weight(1f)
+                        .width(if (map.isBigMap) 256.dp else 210.dp)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(12.dp))
                         .border(if (sel) 2.5.dp else 1.dp, if (sel) TacticalOrange else SteelBorder, RoundedCornerShape(12.dp))
@@ -246,6 +250,9 @@ fun MapSelectScreen(
                             .fillMaxSize()
                             .background(Brush.verticalGradient(listOf(Color.Transparent, ObsidianBg.copy(alpha = 0.90f))))
                     )
+                    if (map.isBigMap) {
+                        TagBadge("BIG MAP • 12 POIs", TacticalGold, modifier = Modifier.align(Alignment.TopStart).padding(8.dp))
+                    }
                     if (sel) {
                         TagBadge("Selected", TacticalOrange, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
                     }

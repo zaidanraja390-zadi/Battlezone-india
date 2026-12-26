@@ -26,6 +26,7 @@ class StorageManager(context: Context) {
             put("level", profile.level)
             put("xp", profile.xp)
             put("coins", profile.coins)
+            put("diamonds", profile.diamonds)
             put("matchesPlayed", profile.matchesPlayed)
             put("matchesWon", profile.matchesWon)
             put("totalEliminations", profile.totalEliminations)
@@ -142,6 +143,7 @@ class StorageManager(context: Context) {
                 level = obj.optInt("level", 1),
                 xp = obj.optInt("xp", 0),
                 coins = obj.optInt("coins", 1200),
+                diamonds = obj.optInt("diamonds", 240),
                 matchesPlayed = obj.optInt("matchesPlayed", 0),
                 matchesWon = obj.optInt("matchesWon", 0),
                 totalEliminations = obj.optInt("totalEliminations", 0),

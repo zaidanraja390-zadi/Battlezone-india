@@ -118,13 +118,14 @@ class GameEngine(
             mapManager.loadMap(mapId, mode)
             matchManager.reset(mode, mapId)
             val zoneEnabled = mode == GameMode.SURVIVAL || mode == GameMode.OFFLINE
-            safeAreaManager.reset(zoneEnabled)
+            safeAreaManager.reset(zoneEnabled, mapManager.halfSize)
             healthManager.reset(if (mode == GameMode.TRAINING) 100f else 25f)
             val chosenWeapon = profileManager.profile.value.customization.equippedWeaponId
             inventoryManager.reset(chosenWeapon, mode == GameMode.TRAINING)
 
             val skyDrop = mode == GameMode.SURVIVAL || mode == GameMode.OFFLINE
-            val spawn = if (mode == GameMode.TRAINING) (0f to 6f) else mapManager.getSafeSpawnPoint(10f, 36f)
+            val spawnMax = if (mapId.isBigMap) 95f else 36f
+            val spawn = if (mode == GameMode.TRAINING) (0f to 6f) else mapManager.getSafeSpawnPoint(12f, spawnMax)
             playerController.spawnAt(spawn.first, spawn.second, skyDrop = skyDrop)
             cameraController.reset(0f)
 
@@ -905,6 +906,9 @@ class GameEngine(
             playerZ = playerController.z,
             playerYawDeg = playerController.yawDeg,
             mapHalfSize = mapManager.halfSize,
+            isBigMap = mapManager.activeMap.isBigMap,
+            currentPoiName = mapManager.poiNameAt(playerController.x, playerController.z),
+            mapPois = mapManager.activePois.toList(),
             miniMapBlips = blips,
             killFeed = killFeed.toList(),
             inventoryItems = inventoryManager.buildSlotItems(healthManager),

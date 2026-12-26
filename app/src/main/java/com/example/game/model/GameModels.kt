@@ -61,7 +61,22 @@ enum class BattleMapId(
     val waterRgb: FloatArray,
     val fogDayRgb: FloatArray,
     val fogNightRgb: FloatArray,
+    val isBigMap: Boolean = false,
 ) {
+    DECCAN_ISLAND(
+        title = "Deccan Island",
+        subtitle = "Huge 460m tropical island • 12 POIs, fort citadel, airstrip, shipyard & clock square.",
+        terrainSize = 460f,
+        previewRes = R.drawable.img_map_deccan_1798275546380,
+        defaultTime = TimeOfDay.DAY,
+        groundRgb = floatArrayOf(0.24f, 0.48f, 0.22f),
+        hillRgb = floatArrayOf(0.34f, 0.52f, 0.24f),
+        mountainRgb = floatArrayOf(0.42f, 0.39f, 0.34f),
+        waterRgb = floatArrayOf(0.06f, 0.52f, 0.72f),
+        fogDayRgb = floatArrayOf(0.70f, 0.82f, 0.90f),
+        fogNightRgb = floatArrayOf(0.04f, 0.09f, 0.19f),
+        isBigMap = true,
+    ),
     KAVERI_VALLEY(
         title = "Kaveri Valley",
         subtitle = "Misty highlands, river bridge, village houses & depot.",
@@ -103,10 +118,20 @@ enum class BattleMapId(
     ),
 }
 
-enum class GraphicsQuality(val label: String, val drawDistance: Float, val weatherCount: Int, val renderScale: Float) {
-    LOW("Low", 95f, 18, 0.72f),
-    MEDIUM("Medium", 140f, 40, 0.88f),
-    HIGH("High", 190f, 70, 1.0f),
+enum class GraphicsQuality(
+    val label: String,
+    val drawDistance: Float,
+    val weatherCount: Int,
+    val renderScale: Float,
+    val highResTextures: Boolean,
+    val grassTuftCount: Int,
+    val terrainGridRes: Int,
+    val softShadows: Boolean,
+) {
+    LOW("Low", 98f, 12, 0.72f, false, 10, 38, false),
+    MEDIUM("Medium", 148f, 28, 0.86f, false, 28, 48, true),
+    HIGH("High", 198f, 52, 1.0f, true, 54, 60, true),
+    ULTRA("Ultra", 250f, 80, 1.0f, true, 88, 72, true),
 }
 
 enum class WeaponCategory(val label: String) {
@@ -289,6 +314,7 @@ data class PlayerProfile(
     val level: Int = 1,
     val xp: Int = 0,
     val coins: Int = 1200,
+    val diamonds: Int = 240,
     val matchesPlayed: Int = 0,
     val matchesWon: Int = 0,
     val totalEliminations: Int = 0,
@@ -345,6 +371,14 @@ data class InventorySlotItem(
     val tier: Int = 1,
     val weaponId: String? = null,
     val equipped: Boolean = false,
+)
+
+data class MapPoi(
+    val name: String,
+    val x: Float,
+    val z: Float,
+    val radius: Float = 28f,
+    val highLoot: Boolean = false,
 )
 
 data class MiniMapBlip(
@@ -435,6 +469,9 @@ data class HUDState(
     val playerZ: Float = 0f,
     val playerYawDeg: Float = 0f,
     val mapHalfSize: Float = 110f,
+    val isBigMap: Boolean = false,
+    val currentPoiName: String? = null,
+    val mapPois: List<MapPoi> = emptyList(),
     val miniMapBlips: List<MiniMapBlip> = emptyList(),
     val killFeed: List<KillFeedEntry> = emptyList(),
     val inventoryItems: List<InventorySlotItem> = emptyList(),

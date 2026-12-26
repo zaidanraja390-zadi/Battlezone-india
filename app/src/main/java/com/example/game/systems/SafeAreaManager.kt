@@ -16,22 +16,30 @@ class SafeAreaManager {
     var timer: Float = 18f
     private var shrinkDuration: Float = 24f
     private var shrinkElapsed: Float = 0f
+    private var maxShift: Float = 28f
 
-    private val phaseRadii = floatArrayOf(96f, 64f, 40f, 22f, 10f, 4f)
+    private var phaseRadii = floatArrayOf(96f, 64f, 40f, 22f, 10f, 4f)
 
-    fun reset(enabled: Boolean) {
+    fun reset(enabled: Boolean, mapHalfSize: Float = 110f) {
+        val isBig = mapHalfSize > 160f
+        phaseRadii = if (isBig) {
+            floatArrayOf(mapHalfSize * 0.88f, mapHalfSize * 0.62f, mapHalfSize * 0.40f, mapHalfSize * 0.24f, mapHalfSize * 0.12f, 8f)
+        } else {
+            floatArrayOf(96f, 64f, 40f, 22f, 10f, 4f)
+        }
+        maxShift = if (isBig) mapHalfSize * 0.34f else 28f
         centerX = 0f
         centerZ = 0f
-        targetCenterX = Random.nextFloat() * 24f - 12f
-        targetCenterZ = Random.nextFloat() * 24f - 12f
-        currentRadius = if (enabled) phaseRadii[0] else 120f
+        targetCenterX = Random.nextFloat() * maxShift - maxShift * 0.5f
+        targetCenterZ = Random.nextFloat() * maxShift - maxShift * 0.5f
+        currentRadius = if (enabled) phaseRadii[0] else mapHalfSize + 10f
         startRadius = currentRadius
-        targetRadius = if (enabled) phaseRadii[1] else 120f
+        targetRadius = if (enabled) phaseRadii[1] else mapHalfSize + 10f
         phase = 1
         isShrinking = false
-        timer = 16f
+        timer = if (isBig) 22f else 16f
         shrinkElapsed = 0f
-        shrinkDuration = 22f
+        shrinkDuration = if (isBig) 30f else 22f
     }
 
     fun update(dt: Float, enabled: Boolean) {
@@ -42,7 +50,7 @@ class SafeAreaManager {
                 isShrinking = true
                 startRadius = currentRadius
                 shrinkElapsed = 0f
-                shrinkDuration = (24f - phase * 2f).coerceAtLeast(12f)
+                shrinkDuration = ((if (maxShift > 40f) 32f else 24f) - phase * 2f).coerceAtLeast(14f)
             }
         } else {
             shrinkElapsed += dt
@@ -55,9 +63,10 @@ class SafeAreaManager {
                 isShrinking = false
                 phase = (phase + 1).coerceAtMost(phaseRadii.lastIndex)
                 targetRadius = phaseRadii[minOf(phase, phaseRadii.lastIndex)]
-                targetCenterX = (centerX + (Random.nextFloat() * 14f - 7f)).coerceIn(-28f, 28f)
-                targetCenterZ = (centerZ + (Random.nextFloat() * 14f - 7f)).coerceIn(-28f, 28f)
-                timer = 14f
+                val jitter = if (maxShift > 40f) 28f else 14f
+                targetCenterX = (centerX + (Random.nextFloat() * jitter - jitter * 0.5f)).coerceIn(-maxShift, maxShift)
+                targetCenterZ = (centerZ + (Random.nextFloat() * jitter - jitter * 0.5f)).coerceIn(-maxShift, maxShift)
+                timer = if (maxShift > 40f) 18f else 14f
             }
         }
     }
