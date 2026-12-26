@@ -20,6 +20,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.game.model.BattleMapId
+import com.example.game.model.CharacterCustomization
 import com.example.game.model.TimeOfDay
 import com.example.game.systems.GameEngine
 import javax.microedition.khronos.egl.EGL10
@@ -35,6 +36,7 @@ fun GameGLSurfaceView(
     lobbyPoseIndex: Int = 0,
     lobbyMapId: BattleMapId = BattleMapId.DECCAN_ISLAND,
     lobbyTimeOfDay: TimeOfDay = TimeOfDay.DAY,
+    lobbyPreviewCustomization: CharacterCustomization? = null,
     enableLobbyDragRotate: Boolean = false,
 ) {
     val settings by engine.settingsManager.settings.collectAsStateWithLifecycle()
@@ -45,6 +47,7 @@ fun GameGLSurfaceView(
     renderer.lobbyPoseIndex = lobbyPoseIndex
     renderer.lobbyMapId = lobbyMapId
     renderer.lobbyTimeOfDay = lobbyTimeOfDay
+    renderer.lobbyPreviewCustomization = lobbyPreviewCustomization
 
     val lifecycleOwner = LocalLifecycleOwner.current
     var glView by remember { mutableStateOf<GLSurfaceView?>(null) }

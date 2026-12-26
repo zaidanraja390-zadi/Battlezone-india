@@ -35,6 +35,7 @@ class StorageManager(context: Context) {
             put("loginStreak", profile.loginStreak)
             put("lastDailyClaimDay", profile.lastDailyClaimDay)
             put("favoriteMode", profile.favoriteMode.name)
+            put("unlockedCharacters", JSONArray(profile.unlockedCharacters.toList()))
             put("unlockedOutfits", JSONArray(profile.unlockedOutfits.toList()))
             put("unlockedSkins", JSONArray(profile.unlockedSkins.toList()))
             val levelsObj = JSONObject()
@@ -48,6 +49,9 @@ class StorageManager(context: Context) {
                 put("accessoryId", profile.customization.accessoryId)
                 put("weaponSkinId", profile.customization.weaponSkinId)
                 put("equippedWeaponId", profile.customization.equippedWeaponId)
+                put("opticIndex", profile.customization.opticIndex)
+                put("gripIndex", profile.customization.gripIndex)
+                put("muzzleIndex", profile.customization.muzzleIndex)
             })
             val hist = JSONArray()
             profile.matchHistory.take(20).forEach { rec ->
@@ -75,11 +79,19 @@ class StorageManager(context: Context) {
         val raw = prefs.getString(KEY_PROFILE, null) ?: return PlayerProfile()
         return try {
             val obj = JSONObject(raw)
+            val characters = mutableSetOf<String>()
+            obj.optJSONArray("unlockedCharacters")?.let { arr ->
+                for (i in 0 until arr.length()) characters.add(arr.getString(i))
+            }
+            if (characters.isEmpty()) characters.addAll(listOf("kabir", "aarav", "kavya", "rohan", "meera"))
+            characters.addAll(listOf("kabir", "aarav", "kavya", "rohan", "meera"))
+
             val outfits = mutableSetOf<String>()
             obj.optJSONArray("unlockedOutfits")?.let { arr ->
                 for (i in 0 until arr.length()) outfits.add(arr.getString(i))
             }
-            if (outfits.isEmpty()) outfits.addAll(listOf("vanguard_orange", "sentinel_blue", "desert_khaki"))
+            if (outfits.isEmpty()) outfits.addAll(listOf("rust_hoodie_vest", "vanguard_orange", "sentinel_blue", "desert_khaki"))
+            outfits.add("rust_hoodie_vest")
 
             val skins = mutableSetOf<String>()
             obj.optJSONArray("unlockedSkins")?.let { arr ->
@@ -101,17 +113,27 @@ class StorageManager(context: Context) {
             }
 
             val custObj = obj.optJSONObject("customization")
-            val customization = if (custObj != null) {
+            val appliedKabirDefault = prefs.getBoolean("default_kabir_applied_v1", false)
+            val customization = if (custObj != null && appliedKabirDefault) {
                 CharacterCustomization(
-                    characterId = custObj.optString("characterId", "aarav"),
-                    outfitId = custObj.optString("outfitId", "vanguard_orange"),
-                    hairStyleId = custObj.optString("hairStyleId", "crop"),
-                    hairColorIndex = custObj.optInt("hairColorIndex", 0),
+                    characterId = custObj.optString("characterId", "kabir"),
+                    outfitId = custObj.optString("outfitId", "rust_hoodie_vest"),
+                    hairStyleId = custObj.optString("hairStyleId", "cap_beard"),
+                    hairColorIndex = custObj.optInt("hairColorIndex", 1),
                     accessoryId = custObj.optString("accessoryId", "visor"),
                     weaponSkinId = custObj.optString("weaponSkinId", "carbon_steel"),
                     equippedWeaponId = custObj.optString("equippedWeaponId", "rudra_ar"),
+                    opticIndex = custObj.optInt("opticIndex", 0),
+                    gripIndex = custObj.optInt("gripIndex", 0),
+                    muzzleIndex = custObj.optInt("muzzleIndex", 0),
                 )
-            } else CharacterCustomization()
+            } else {
+                prefs.edit().putBoolean("default_kabir_applied_v1", true).apply()
+                CharacterCustomization(
+                    weaponSkinId = custObj?.optString("weaponSkinId", "carbon_steel") ?: "carbon_steel",
+                    equippedWeaponId = custObj?.optString("equippedWeaponId", "rudra_ar") ?: "rudra_ar",
+                )
+            }
 
             val history = mutableListOf<MatchRecord>()
             obj.optJSONArray("matchHistory")?.let { arr ->
@@ -152,6 +174,7 @@ class StorageManager(context: Context) {
                 loginStreak = obj.optInt("loginStreak", 1),
                 lastDailyClaimDay = obj.optInt("lastDailyClaimDay", -1),
                 favoriteMode = runCatching { GameMode.valueOf(obj.optString("favoriteMode")) }.getOrDefault(GameMode.SURVIVAL),
+                unlockedCharacters = characters,
                 unlockedOutfits = outfits,
                 unlockedSkins = skins,
                 weaponLevels = weaponLevels,
@@ -176,6 +199,7 @@ class StorageManager(context: Context) {
             put("vibrationEnabled", settings.vibrationEnabled)
             put("notificationsEnabled", settings.notificationsEnabled)
             put("shareMatchStats", settings.shareMatchStats)
+            put("debugRigOverlay", settings.debugRigOverlay)
             put("joystickOffsetX", settings.controlLayout.joystickOffsetX.toDouble())
             put("joystickOffsetY", settings.controlLayout.joystickOffsetY.toDouble())
             put("fireOffsetX", settings.controlLayout.fireOffsetX.toDouble())
@@ -203,6 +227,7 @@ class StorageManager(context: Context) {
                 vibrationEnabled = obj.optBoolean("vibrationEnabled", true),
                 notificationsEnabled = obj.optBoolean("notificationsEnabled", true),
                 shareMatchStats = obj.optBoolean("shareMatchStats", false),
+                debugRigOverlay = obj.optBoolean("debugRigOverlay", false),
                 controlLayout = ControlLayout(
                     joystickOffsetX = obj.optDouble("joystickOffsetX", 0.0).toFloat(),
                     joystickOffsetY = obj.optDouble("joystickOffsetY", 0.0).toFloat(),

@@ -83,6 +83,7 @@ private data class OperatorMeta(
 )
 
 private fun operatorMetaFor(id: String): OperatorMeta = when (id) {
+    "kabir" -> OperatorMeta("RANGER", "Street Assault", 0.86f, 0.76f, 0.84f, TacticalOrange)
     "aarav" -> OperatorMeta("RECON", "Ridge Traversal", 0.88f, 0.62f, 0.90f, TacticalOrange)
     "kavya" -> OperatorMeta("BREACHER", "Close-Quarters Control", 0.80f, 0.78f, 0.70f, TacticalBlue)
     "rohan" -> OperatorMeta("DEFENDER", "Sustained Armor", 0.60f, 0.94f, 0.68f, TacticalGold)
@@ -91,6 +92,7 @@ private fun operatorMetaFor(id: String): OperatorMeta = when (id) {
 }
 
 private fun outfitMaterialTag(id: String): String = when (id) {
+    "rust_hoodie_vest" -> "Rust Hooded Vest • Cargo Twill • Tan Leather"
     "vanguard_orange" -> "Ballistic Cordura • Anodized Copper"
     "sentinel_blue" -> "Ripstop Slate • Matte Polymer"
     "desert_khaki" -> "Desert Canvas • Brushed Brass"

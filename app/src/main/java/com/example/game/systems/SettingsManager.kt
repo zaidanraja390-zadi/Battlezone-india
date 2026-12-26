@@ -30,6 +30,7 @@ class SettingsManager(private val storage: StorageManager) {
     fun setVibration(enabled: Boolean) = update { it.copy(vibrationEnabled = enabled) }
     fun setNotifications(enabled: Boolean) = update { it.copy(notificationsEnabled = enabled) }
     fun setShareMatchStats(enabled: Boolean) = update { it.copy(shareMatchStats = enabled) }
+    fun setDebugRigOverlay(enabled: Boolean) = update { it.copy(debugRigOverlay = enabled) }
     fun updateControlLayout(layout: ControlLayout) = update { it.copy(controlLayout = layout) }
 
     fun resetSettings() {

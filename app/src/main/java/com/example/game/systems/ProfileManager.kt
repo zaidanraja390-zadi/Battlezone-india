@@ -78,6 +78,21 @@ class ProfileManager(
         storage.saveProfile(updated)
     }
 
+    fun unlockCharacter(characterId: String, cost: Int, defaultOutfitId: String): Boolean {
+        val current = _profile.value
+        if (current.unlockedCharacters.contains(characterId)) return true
+        if (current.coins < cost) return false
+        val updated = current.copy(
+            coins = current.coins - cost,
+            unlockedCharacters = current.unlockedCharacters + characterId,
+            unlockedOutfits = current.unlockedOutfits + defaultOutfitId,
+            customization = current.customization.copy(characterId = characterId, outfitId = defaultOutfitId),
+        )
+        _profile.value = updated
+        storage.saveProfile(updated)
+        return true
+    }
+
     fun unlockOutfit(outfitId: String, cost: Int): Boolean {
         val current = _profile.value
         if (current.unlockedOutfits.contains(outfitId)) return true

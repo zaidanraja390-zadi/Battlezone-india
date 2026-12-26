@@ -39,9 +39,9 @@ enum class GameMode(val title: String, val subtitle: String, val tag: String) {
 }
 
 enum class Difficulty(val title: String, val enemyCount: Int, val accuracy: Float, val damageScale: Float, val speedScale: Float) {
-    EASY("Easy", 8, 0.35f, 0.65f, 0.85f),
-    MEDIUM("Medium", 12, 0.55f, 0.90f, 1.0f),
-    HARD("Hard", 16, 0.78f, 1.25f, 1.15f),
+    EASY("Easy", 18, 0.30f, 0.60f, 0.85f),
+    MEDIUM("Medium", 28, 0.48f, 0.82f, 1.0f),
+    HARD("Hard", 39, 0.70f, 1.10f, 1.15f),
 }
 
 enum class TimeOfDay(val label: String) {
@@ -208,16 +208,25 @@ data class CharacterDef(
     val defaultHairColor: FloatArray,
     val defaultOutfitId: String,
     val unlockCoins: Int = 0,
+    val archetype: String = "STANDARD",
+    val roleLabel: String = "ASSAULT",
+    val defaultPoseIndex: Int = 0,
+    val buildScaleX: Float = 1.0f,
+    val buildScaleY: Float = 1.0f,
+    val isFemale: Boolean = false,
 )
 
 data class CharacterCustomization(
-    val characterId: String = "aarav",
-    val outfitId: String = "vanguard_orange",
-    val hairStyleId: String = "crop",
-    val hairColorIndex: Int = 0,
+    val characterId: String = "kabir",
+    val outfitId: String = "rust_hoodie_vest",
+    val hairStyleId: String = "cap_beard",
+    val hairColorIndex: Int = 1,
     val accessoryId: String = "visor",
     val weaponSkinId: String = "carbon_steel",
     val equippedWeaponId: String = "rudra_ar",
+    val opticIndex: Int = 0,
+    val gripIndex: Int = 0,
+    val muzzleIndex: Int = 0,
 )
 
 data class ControlLayout(
@@ -240,6 +249,7 @@ data class GameSettings(
     val vibrationEnabled: Boolean = true,
     val notificationsEnabled: Boolean = true,
     val shareMatchStats: Boolean = false,
+    val debugRigOverlay: Boolean = false,
     val controlLayout: ControlLayout = ControlLayout(),
 )
 
@@ -323,7 +333,8 @@ data class PlayerProfile(
     val loginStreak: Int = 1,
     val lastDailyClaimDay: Int = -1,
     val favoriteMode: GameMode = GameMode.SURVIVAL,
-    val unlockedOutfits: Set<String> = setOf("vanguard_orange", "sentinel_blue", "desert_khaki"),
+    val unlockedCharacters: Set<String> = setOf("kabir", "aarav", "kavya", "rohan", "meera"),
+    val unlockedOutfits: Set<String> = setOf("rust_hoodie_vest", "vanguard_orange", "sentinel_blue", "desert_khaki"),
     val unlockedSkins: Set<String> = setOf("carbon_steel", "saffron_blaze"),
     val weaponLevels: Map<String, Int> = mapOf("rudra_ar" to 1, "vajra_smg" to 1),
     val customization: CharacterCustomization = CharacterCustomization(),
@@ -387,6 +398,7 @@ data class MiniMapBlip(
     val isEnemy: Boolean,
     val isAlly: Boolean,
     val isLoot: Boolean,
+    val isFiring: Boolean = false,
 )
 
 data class KillFeedEntry(
@@ -493,4 +505,5 @@ data class HUDState(
     val resultSummary: MatchResultSummary? = null,
     val fps: Int = 60,
     val isPaused: Boolean = false,
+    val activeAnimState: String = "IDLE",
 )

@@ -24,6 +24,9 @@ class PlayerController(
     var moveSpeedRatio: Float = 0f
     var recoilKick: Float = 0f
     var muzzleFlashTimer: Float = 0f
+    var landingRecoveryTimer: Float = 0f
+    var turnRateDeg: Float = 0f
+    private var prevYawDeg: Float = 0f
     private var stepAccum: Float = 0f
 
     fun spawnAt(sx: Float, sz: Float, skyDrop: Boolean = false) {
@@ -43,6 +46,9 @@ class PlayerController(
         animPhase = 0f
         recoilKick = 0f
         muzzleFlashTimer = 0f
+        landingRecoveryTimer = 0f
+        turnRateDeg = 0f
+        prevYawDeg = 0f
     }
 
     fun jump() {
@@ -92,6 +98,7 @@ class PlayerController(
                 isGrounded = true
                 isParachuting = false
                 fastDive = false
+                landingRecoveryTimer = 0.28f
                 onLanded()
             }
             return
@@ -134,8 +141,12 @@ class PlayerController(
             animPhase += dt * 1.8f
         }
 
+        val deltaYaw = ((cameraYawDeg - prevYawDeg + 540f) % 360f) - 180f
+        turnRateDeg = (deltaYaw / dt).coerceIn(-240f, 240f)
+        prevYawDeg = cameraYawDeg
         yawDeg = cameraYawDeg
 
+        val wasAirborne = !isGrounded
         vy -= 22f * dt
         y += vy * dt
         val groundY = mapManager.groundHeightAt(x, z)
@@ -143,8 +154,12 @@ class PlayerController(
             y = groundY
             vy = 0f
             isGrounded = true
+            if (wasAirborne) {
+                landingRecoveryTimer = 0.26f
+            }
         }
 
+        landingRecoveryTimer = (landingRecoveryTimer - dt).coerceAtLeast(0f)
         recoilKick = (recoilKick - dt * 4.8f).coerceAtLeast(0f)
         muzzleFlashTimer = (muzzleFlashTimer - dt).coerceAtLeast(0f)
     }

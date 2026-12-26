@@ -73,6 +73,11 @@ class GameEngine(
     private var isReloading = false
     private var reloadTimer = 0f
     private var reloadDuration = 1.6f
+    private var weaponSwitchTimer = 0f
+    private val weaponSwitchDuration = 0.36f
+    val isReloadingForRender: Boolean get() = isReloading
+    val weaponSwitchProgressForRender: Float
+        get() = if (weaponSwitchTimer > 0f) (weaponSwitchTimer / weaponSwitchDuration).coerceIn(0f, 1f) else 0f
     private var hitMarkerAlpha = 0f
     private var hitMarkerKill = false
     private var hitMarkerHeadshot = false
@@ -141,6 +146,7 @@ class GameEngine(
             fireCooldown = 0f
             isReloading = false
             reloadTimer = 0f
+            weaponSwitchTimer = 0f
             hitMarkerAlpha = 0f
             hitMarkerHeadshot = false
             streakBanner = null
@@ -326,8 +332,9 @@ class GameEngine(
                 collectLootInternal(nearby)
             }
 
-            // Weapon reload & shooting
+            // Weapon reload, switch transition & shooting
             fireCooldown = (fireCooldown - dt).coerceAtLeast(0f)
+            weaponSwitchTimer = (weaponSwitchTimer - dt).coerceAtLeast(0f)
             if (isReloading) {
                 reloadTimer += dt
                 if (reloadTimer >= reloadDuration) {
@@ -367,6 +374,7 @@ class GameEngine(
                     playerAlive = playerAlive,
                     allBots = bots,
                     zoneEnabled = zoneEnabled,
+                    teamBattle = matchManager.mode == GameMode.TEAM_BATTLE,
                     onBotShootPlayer = { _, dmg ->
                         if (matchManager.mode != GameMode.TRAINING) {
                             healthManager.applyDamage(dmg)
@@ -377,14 +385,18 @@ class GameEngine(
                     onBotShootBot = { attacker, victim, dmg ->
                         victim.health -= dmg
                         victim.hitFlash = 1f
+                        victim.lastAttackerId = attacker.id
+                        victim.lastAttackerTimer = 6.0f
                         if (victim.health <= 0f) {
                             victim.alive = false
                             victim.health = 0f
+                            attacker.kills++
                             if (matchManager.mode == GameMode.TEAM_BATTLE) {
                                 victim.respawnTimer = 4f
                                 if (attacker.isAlly) matchManager.teamOrangeScore++ else matchManager.teamBlueScore++
                             }
-                            pushFeed("${attacker.name} eliminated ${victim.name}", false)
+                            val wName = EquipmentManager.weaponById(attacker.weaponId).name
+                            pushFeed("${attacker.name} [$wName] ${victim.name}", false)
                         }
                     },
                     onTracer = { x1, y1, z1, x2, y2, z2, blue ->
@@ -495,6 +507,8 @@ class GameEngine(
                 spawnTracer(muzzleX, muzzleY, muzzleZ, hx, hy, hz, false)
                 spawnImpactParticles(hx, hy, hz, true)
                 hitBot.hitFlash = 1f
+                hitBot.lastAttackerId = -1
+                hitBot.lastAttackerTimer = 6.5f
                 hitBot.health -= dealt
                 matchManager.damageDealt += dealt.toInt()
                 hitMarkerAlpha = 1f
@@ -643,6 +657,7 @@ class GameEngine(
     fun switchWeapon(slot: Int? = null) {
         synchronized(stateLock) {
             isReloading = false
+            weaponSwitchTimer = weaponSwitchDuration
             val w = inventoryManager.switchWeapon(slot)
             showBanner("Equipped ${w.name}")
             audioManager.playClick()
@@ -842,7 +857,12 @@ class GameEngine(
         val activeW = inventoryManager.activeWeapon()
         val blips = mutableListOf<MiniMapBlip>()
         bots.filter { it.alive }.forEach { b ->
-            blips.add(MiniMapBlip(b.x, b.z, isEnemy = !b.isAlly, isAlly = b.isAlly, isLoot = false))
+            val firing = b.recentFireTimer > 0f
+            val dist = hypot(b.x - playerController.x, b.z - playerController.z)
+            // Just like Free Fire: firing enemies ping sharply red; nearby enemies & allies always show
+            if (b.isAlly || firing || dist < 68f) {
+                blips.add(MiniMapBlip(b.x, b.z, isEnemy = !b.isAlly, isAlly = b.isAlly, isLoot = false, isFiring = firing))
+            }
         }
         mapManager.lootSpawns.filter { !it.collected }.take(12).forEach { l ->
             blips.add(MiniMapBlip(l.x, l.z, isEnemy = false, isAlly = false, isLoot = true))
@@ -932,6 +952,22 @@ class GameEngine(
             resultSummary = _hudState.value.resultSummary,
             fps = currentFps,
             isPaused = isPaused,
+            activeAnimState = AnimationManager.computePose(
+                animPhase = playerController.animPhase,
+                moveSpeedRatio = playerController.moveSpeedRatio,
+                isSprinting = playerController.isSprinting,
+                isCrouching = playerController.isCrouching,
+                isGrounded = playerController.isGrounded,
+                isAiming = playerController.isAiming,
+                recoilKick = playerController.recoilKick,
+                isParachuting = playerController.isParachuting,
+                isReloading = isReloading,
+                isHealing = healthManager.isHealing,
+                landingRecovery = playerController.landingRecoveryTimer / 0.26f,
+                weaponSwitchProgress = weaponSwitchProgressForRender,
+                turnRateDeg = playerController.turnRateDeg,
+                verticalVelocity = playerController.vy,
+            ).stateName,
         )
     }
 }

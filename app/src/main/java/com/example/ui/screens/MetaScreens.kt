@@ -393,6 +393,7 @@ fun SettingsScreen(
     onVibration: (Boolean) -> Unit,
     onNotifications: (Boolean) -> Unit,
     onPrivacyShare: (Boolean) -> Unit,
+    onDebugRig: (Boolean) -> Unit,
     onControlScale: (Float) -> Unit,
     onJoystickX: (Float) -> Unit,
     onFireX: (Float) -> Unit,
@@ -477,6 +478,7 @@ fun SettingsScreen(
                     SettingToggle("Vibration Feedback", settings.vibrationEnabled, onVibration)
                     SettingToggle("Reward & Mission Notifications", settings.notificationsEnabled, onNotifications)
                     SettingToggle("Share Match Stats (When Online)", settings.shareMatchStats, onPrivacyShare)
+                    SettingToggle("Rig Debug Gizmos (Dev Overlay)", settings.debugRigOverlay, onDebugRig)
                 }
             }
             item {

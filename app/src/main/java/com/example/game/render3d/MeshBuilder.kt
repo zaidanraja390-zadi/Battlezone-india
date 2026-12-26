@@ -138,15 +138,9 @@ object MeshBuilder {
                 pushVert(out, c[0], c[1], c[2], -nc[0], -nc[1], -nc[2], c[3], c[4])
             }
         }
-        // Re-check winding: tangent T goes +theta = (-sin, 0, cos), B goes +y = (0,1,0) -> T x B = (cos, 0, sin) outward.
-        // So normals computed above actually point OUTWARD; let's correct sign directly!
-        var i = 0
-        while (i < out.size) {
-            out[i + 3] = -out[i + 3]
-            out[i + 4] = -out[i + 4]
-            out[i + 5] = -out[i + 5]
-            i += 8
-        }
+        // Tangent T = (-sin a, 0, cos a), bitangent B = (0, 1, 0) => T x B = (-cos a, 0, -sin a) points inward.
+        // The triangle emission above passes (-na, -nb, -nc, -nd), which already points OUTWARD.
+        // (Removing the previous second negation fixes inside-out shading on head, torso, limbs, boots & barrels.)
 
         if (capBottom) {
             val rg = rings.first()

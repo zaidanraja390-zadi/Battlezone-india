@@ -209,6 +209,7 @@ fun BattlezoneApp(vm: UIManagerViewModel = viewModel()) {
                 )
                 ScreenRoute.LOBBY -> LobbyScreen(
                     engine = vm.gameEngine,
+                    multiplayer = vm.multiplayer,
                     profile = profile,
                     rankTitle = vm.progression.rankForLevel(profile.level),
                     xpNeeded = vm.progression.xpForNextLevel(profile.level),
@@ -442,6 +443,7 @@ fun BattlezoneApp(vm: UIManagerViewModel = viewModel()) {
                     onVibration = vm.settingsManager::setVibration,
                     onNotifications = vm.settingsManager::setNotifications,
                     onPrivacyShare = vm.settingsManager::setShareMatchStats,
+                    onDebugRig = vm.settingsManager::setDebugRigOverlay,
                     onControlScale = { s ->
                         vm.settingsManager.updateControlLayout(settings.controlLayout.copy(buttonScale = s))
                     },

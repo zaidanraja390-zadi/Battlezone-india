@@ -25,12 +25,13 @@ class BattlezoneRenderer(
     private val lobbyMode: Boolean = false,
 ) : GLSurfaceView.Renderer {
 
-    @Volatile var lobbyYawDeg: Float = 22f
+    @Volatile var lobbyYawDeg: Float = 162f // 3/4 hero angle facing lobby camera at +Z (character forward is -Z)
     @Volatile private var lobbyDragVel: Float = 0f
     @Volatile var lobbyVictoryPose: Boolean = false
     @Volatile var lobbyPoseIndex: Int = 0
     @Volatile var lobbyMapId: BattleMapId = BattleMapId.DECCAN_ISLAND
     @Volatile var lobbyTimeOfDay: TimeOfDay = TimeOfDay.DAY
+    @Volatile var lobbyPreviewCustomization: CharacterCustomization? = null
 
     private var appContext: Context? = null
     internal var externalHeadMesh: MeshBuffer? = null
@@ -308,8 +309,8 @@ class BattlezoneRenderer(
 
         LobbyEnvironmentDrawer.draw(this, mapId, lobbyTimeOfDay, lobbyAnimPhase, quality.softShadows)
 
-        // Heroic realistic sculpted 3D operative
-        val cust = engine.profileManager.profile.value.customization
+        // Heroic realistic sculpted 3D operative (supports previewing any character in roster)
+        val cust = lobbyPreviewCustomization ?: engine.profileManager.profile.value.customization
         val pose = AnimationManager.computePose(
             animPhase = lobbyAnimPhase,
             moveSpeedRatio = 0f,
@@ -330,6 +331,7 @@ class BattlezoneRenderer(
             muzzleFlash = 0f,
             hitFlash = 0f,
             isAllyTint = false,
+            debugMode = quality.let { engine.settingsManager.settings.value.debugRigOverlay },
         )
     }
 
@@ -651,6 +653,7 @@ class BattlezoneRenderer(
             // 5. Realistic Sculpted Local Player (+ Curved Ram-Air Parachute Canopy)
             val pc = engine.playerController
             val cust = engine.profileManager.profile.value.customization
+            val debugRig = engine.settingsManager.settings.value.debugRigOverlay
             val pPose = AnimationManager.computePose(
                 animPhase = pc.animPhase,
                 moveSpeedRatio = pc.moveSpeedRatio,
@@ -659,9 +662,16 @@ class BattlezoneRenderer(
                 isGrounded = pc.isGrounded,
                 isAiming = pc.isAiming,
                 recoilKick = pc.recoilKick,
+                isParachuting = pc.isParachuting,
+                isReloading = engine.isReloadingForRender,
+                isHealing = engine.healthManager.isHealing,
+                landingRecovery = pc.landingRecoveryTimer / 0.26f,
+                weaponSwitchProgress = engine.weaponSwitchProgressForRender,
+                turnRateDeg = pc.turnRateDeg,
+                verticalVelocity = pc.vy,
             )
             drawGroundShadow(pc.x, engine.mapManager.groundHeightAt(pc.x, pc.z), pc.z, 1.15f, 1.15f, 0.48f)
-            CharacterMeshDrawer.draw(this, pc.x, pc.y, pc.z, pc.yawDeg, cust, pPose, pc.muzzleFlashTimer, 0f, false)
+            CharacterMeshDrawer.draw(this, pc.x, pc.y, pc.z, pc.yawDeg, cust, pPose, pc.muzzleFlashTimer, 0f, false, debugMode = debugRig)
             if (pc.isParachuting) {
                 val sway = sin(t * 2.4f) * 0.14f
                 drawTextured(archRoofMesh, pc.x + sway, pc.y + 3.9f, pc.z, 4.8f, 1.6f, 2.4f, 0.80f, 0.42f, 0.22f, textures.fabricTex, 2.5f)
@@ -670,7 +680,7 @@ class BattlezoneRenderer(
                 drawCube(pc.x + 1.5f + sway * 0.5f, pc.y + 2.8f, pc.z, 0.04f, 2.8f, 0.04f, 0.84f, 0.84f, 0.86f, 0.72f, true)
             }
 
-            // 6. Realistic Sculpted AI Combatants
+            // 6. Realistic Sculpted AI Combatants (same canonical -Z rig as Player & Lobby)
             for (bot in engine.bots) {
                 if (!bot.alive) continue
                 if (hypot(bot.x - px, bot.z - pz) > maxDraw) continue
@@ -686,11 +696,11 @@ class BattlezoneRenderer(
                     isSprinting = false,
                     isCrouching = false,
                     isGrounded = true,
-                    isAiming = bot.muzzleFlash > 0f,
+                    isAiming = bot.muzzleFlash > 0f || bot.recoilKick > 0.05f,
                     recoilKick = bot.recoilKick,
                 )
                 drawGroundShadow(bot.x, bot.y, bot.z, 1.05f, 1.05f, 0.44f)
-                CharacterMeshDrawer.draw(this, bot.x, bot.y, bot.z, bot.yawDeg, bCust, bPose, bot.muzzleFlash, bot.hitFlash, bot.isAlly)
+                CharacterMeshDrawer.draw(this, bot.x, bot.y, bot.z, bot.yawDeg, bCust, bPose, bot.muzzleFlash, bot.hitFlash, bot.isAlly, debugMode = debugRig)
                 val barColor = if (bot.isAlly) floatArrayOf(0.32f, 0.78f, 0.48f) else floatArrayOf(0.84f, 0.30f, 0.28f)
                 val ratio = (bot.health / 100f).coerceIn(0f, 1f)
                 drawCube(bot.x, bot.y + 2.34f, bot.z, 0.92f * ratio, 0.09f, 0.06f, barColor[0], barColor[1], barColor[2], 0.92f, true)
