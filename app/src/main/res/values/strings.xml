@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Battlezone India</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_map_preview">Battlefield map preview</string>
+    <string name="cd_hero_art">Battlezone India hero artwork</string>
+    <string name="cd_player_preview">3D character preview</string>
+    <string name="cd_fire">Fire weapon</string>
+    <string name="cd_aim">Toggle aim sight</string>
+    <string name="cd_jump">Jump</string>
+    <string name="cd_crouch">Toggle crouch</string>
+    <string name="cd_sprint">Toggle sprint</string>
+    <string name="cd_reload">Reload weapon</string>
+    <string name="cd_heal">Use health kit</string>
+    <string name="cd_interact">Pick up item</string>
+    <string name="cd_inventory">Open inventory</string>
+    <string name="cd_pause">Pause match</string>
+    <string name="cd_switch_weapon">Switch weapon</string>
+    <string name="msg_offline_multiplayer_notice">Local AI match active. Online multiplayer server interface is ready to connect when a live backend is configured.</string>
+</resources>

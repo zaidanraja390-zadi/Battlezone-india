@@ -1,0 +1,6 @@
+{
+  "name": "Battlezone India",
+  "description": "3D third-person survival battle royale mobile game with tactical maps, AI opponents, character customization, weapons, missions, and offline play.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
